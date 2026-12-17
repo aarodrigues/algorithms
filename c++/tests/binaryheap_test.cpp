@@ -2,8 +2,8 @@
 #include <functional>
 
 #include "test_helpers.hpp"
-#include "data_structures/BinaryHeap/maxheap.hpp"
-#include "data_structures/BinaryHeap/minheap.hpp"
+#include "maxheap.hpp"
+#include "minheap.hpp"
 
 using test_helpers::randomVector;
 

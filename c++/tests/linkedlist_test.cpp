@@ -1,5 +1,5 @@
 #include "test_helpers.hpp"
-#include "data_structures/LinkedList/linkedlist.hpp"
+#include "linkedlist.hpp"
 
 using test_helpers::captureStdout;
 

@@ -1,5 +1,5 @@
 #include "test_helpers.hpp"
-#include "data_structures/ArrayList/arraylist.hpp"
+#include "arraylist.hpp"
 
 class ArrayListTest : public ::testing::Test {
   protected:

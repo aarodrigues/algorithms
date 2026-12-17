@@ -1,5 +1,5 @@
 #include "test_helpers.hpp"
-#include "algorithms/BinarySearch/binarysearch.hpp"
+#include "binarysearch.hpp"
 
 TEST(BinarySearch, FindsEveryElement) {
     std::vector<int> values = {3, 4, 5, 7, 12, 14, 18, 21, 35, 38, 44, 53, 67};

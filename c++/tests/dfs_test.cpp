@@ -3,7 +3,7 @@
 #include <set>
 
 #include "test_helpers.hpp"
-#include "algorithms/DepthFirstSearch/dfs.hpp"
+#include "dfs.hpp"
 
 using test_helpers::captureStdout;
 

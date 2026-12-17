@@ -1,7 +1,7 @@
 #include <list>
 
 #include "test_helpers.hpp"
-#include "algorithms/BreadthFirstSearch/bfs.hpp"
+#include "bfs.hpp"
 
 using test_helpers::captureStdout;
 

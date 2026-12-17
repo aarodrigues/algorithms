@@ -1,5 +1,5 @@
 #include "test_helpers.hpp"
-#include "data_structures/Stack/stack.hpp"
+#include "stack.hpp"
 
 TEST(Stack, LastInFirstOut) {
     Stack<int> stack;

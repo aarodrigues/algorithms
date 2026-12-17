@@ -2,7 +2,7 @@
 #include <string>
 
 #include "test_helpers.hpp"
-#include "algorithms/Dijkstra/dijkstra.hpp"
+#include "dijkstra.hpp"
 
 using test_helpers::captureStdout;
 using test_helpers::lines;

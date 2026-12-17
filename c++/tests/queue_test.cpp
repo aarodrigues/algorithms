@@ -1,5 +1,5 @@
 #include "test_helpers.hpp"
-#include "data_structures/Queue/queue.hpp"
+#include "queue.hpp"
 
 TEST(Queue, FirstInFirstOut) {
     Queue<int> queue;

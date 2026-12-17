@@ -20,15 +20,18 @@ jobs:
 
   cpp:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: c++
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y ninja-build
       - name: Configure
-        run: cmake -S c++ -B build -G Ninja -DENABLE_SANITIZERS=ON
+        run: cmake --preset ci
       # Keep going past compile errors so the tests that do build still run.
       # Targets that fail to build show up as "Not Run" in ctest and fail the job.
       - name: Build
         continue-on-error: true
-        run: cmake --build build -- -k 0
+        run: cmake --build --preset ci
       - name: Test
-        run: ctest --test-dir build --output-on-failure --timeout 30
+        run: ctest --preset ci

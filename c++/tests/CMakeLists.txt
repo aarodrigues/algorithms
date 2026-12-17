@@ -1,13 +1,10 @@
-# Use the system GoogleTest if available, otherwise download it.
-find_package(GTest CONFIG QUIET)
-if(NOT GTest_FOUND)
-    include(FetchContent)
-    FetchContent_Declare(
-        googletest
-        URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.tar.gz
-        DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
-    FetchContent_MakeAvailable(googletest)
-endif()
+# Use an installed GoogleTest if there is one, otherwise download it.
+include(FetchContent)
+FetchContent_Declare(
+    googletest
+    URL https://github.com/google/googletest/archive/refs/tags/v1.18.0.tar.gz
+    FIND_PACKAGE_ARGS NAMES GTest)
+FetchContent_MakeAvailable(googletest)
 
 include(GoogleTest)
 
@@ -15,21 +12,36 @@ include(GoogleTest)
 # every test. Turn this on once destructors are in place.
 option(CHECK_LEAKS "Fail tests on memory leaks (LeakSanitizer)" OFF)
 if(CHECK_LEAKS)
-    set(ASAN_ENV "ASAN_OPTIONS=detect_leaks=1")
+    set(asan_env "ASAN_OPTIONS=detect_leaks=1")
 else()
-    set(ASAN_ENV "ASAN_OPTIONS=detect_leaks=0")
+    set(asan_env "ASAN_OPTIONS=detect_leaks=0")
 endif()
 
-# One executable per test file: several headers define classes with the same
-# name (e.g. Graph), so they cannot share a translation unit or binary.
-file(GLOB TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*_test.cpp)
-foreach(source ${TEST_SOURCES})
-    get_filename_component(name ${source} NAME_WE)
-    add_executable(${name} ${source})
-    target_include_directories(${name} PRIVATE ${PROJECT_SOURCE_DIR})
-    target_link_libraries(${name} PRIVATE GTest::gtest_main)
+# add_study_test(<module>): builds <module>_test.cpp against the <module> library.
+# One executable per module: several headers define classes with the same name
+# (e.g. Graph), so they cannot share a binary.
+function(add_study_test module)
+    add_executable(${module}_test ${module}_test.cpp)
+    target_link_libraries(${module}_test PRIVATE ${module} project_options GTest::gtest_main)
     # PRE_TEST: list test cases when ctest runs, not at build time. Each case
     # then runs in its own process, so one crash doesn't hide the other results.
-    gtest_discover_tests(${name} DISCOVERY_MODE PRE_TEST
-                         PROPERTIES ENVIRONMENT "${ASAN_ENV}")
-endforeach()
+    gtest_discover_tests(${module}_test
+        DISCOVERY_MODE PRE_TEST
+        PROPERTIES ENVIRONMENT "${asan_env}")
+endfunction()
+
+add_study_test(arraylist)
+add_study_test(avltree)
+add_study_test(bfs)
+add_study_test(binarysearch)
+add_study_test(binarysearchtree)
+add_study_test(dfs)
+add_study_test(dijkstra)
+add_study_test(hashtable)
+add_study_test(binaryheap)
+add_study_test(linkedlist)
+add_study_test(memoization)
+add_study_test(queue)
+add_study_test(sorting)
+add_study_test(stack)
+add_study_test(trie)

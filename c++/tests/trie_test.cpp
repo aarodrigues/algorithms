@@ -1,5 +1,5 @@
 #include "test_helpers.hpp"
-#include "data_structures/Trie/trie.hpp"
+#include "trie.hpp"
 
 TEST(Trie, ContainsInsertedWords) {
     Trie trie;

@@ -1,12 +1,12 @@
 #include <algorithm>
 
 #include "test_helpers.hpp"
-#include "algorithms/Sorting/bubblesort.hpp"
-#include "algorithms/Sorting/insertionsort.hpp"
-#include "algorithms/Sorting/mergesort.hpp"
-#include "algorithms/Sorting/quicksort.hpp"
-#include "algorithms/Sorting/radixsort.hpp"
-#include "algorithms/Sorting/selectionsort.hpp"
+#include "bubblesort.hpp"
+#include "insertionsort.hpp"
+#include "mergesort.hpp"
+#include "quicksort.hpp"
+#include "radixsort.hpp"
+#include "selectionsort.hpp"
 
 using test_helpers::sortingInputs;
 

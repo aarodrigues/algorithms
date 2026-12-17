@@ -1,5 +1,5 @@
 #include "test_helpers.hpp"
-#include "algorithms/Memoization/memoization.hpp"
+#include "memoization.hpp"
 
 TEST(Memoization, FibonacciSmallValues) {
     Memoization memo;

@@ -1,5 +1,5 @@
 #include "test_helpers.hpp"
-#include "data_structures/AVLTree/avltree.hpp"
+#include "avltree.hpp"
 
 using test_helpers::captureStdout;
 using test_helpers::lines;

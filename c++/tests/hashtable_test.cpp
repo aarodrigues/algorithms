@@ -1,5 +1,5 @@
 #include "test_helpers.hpp"
-#include "data_structures/HashTable/hashtable.hpp"
+#include "hashtable.hpp"
 
 TEST(HashTable, GetReturnsStoredValue) {
     HashTable<std::string> table;

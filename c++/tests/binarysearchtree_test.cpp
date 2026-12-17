@@ -1,5 +1,5 @@
 #include "test_helpers.hpp"
-#include "data_structures/BinarySearchTree/binarysearchtree.hpp"
+#include "binarysearchtree.hpp"
 
 using test_helpers::captureStdout;
 using test_helpers::lines;
