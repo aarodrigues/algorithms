@@ -21,3 +21,14 @@ TEST(Stack, PrintEmptyStack) {
     Stack<int> stack;
     EXPECT_NO_FATAL_FAILURE(test_helpers::captureStdout([&] { stack.print(); }));
 }
+
+TEST(Stack, ThrowsWhenEmpty) {
+    Stack<int> stack;
+    EXPECT_ANY_THROW(stack.pop());
+}
+
+TEST(Stack, PrintShowsItemsFromTopToBottom) {
+    Stack<int> stack;
+    for (int i = 1; i <= 3; i++) stack.put(i);
+    EXPECT_EQ(test_helpers::captureStdout([&] { stack.print(); }), "3 2 1\n");
+}

@@ -53,3 +53,22 @@ TEST(LinkedList, RemoveFromEmptyList) {
     list.remove(1);
     EXPECT_EQ(list.size, 0);
 }
+
+TEST(LinkedList, PrintEmptyList) {
+    LinkedList<std::string> list;
+    std::string output = printed(list);
+    EXPECT_TRUE(output.empty() || output == "\n") << output;
+}
+
+// Whichever nodes remove() takes out, `size` must match the nodes left.
+TEST(LinkedList, SizeMatchesNodesAfterRemovingDuplicateKey) {
+    LinkedList<std::string> list;
+    list.add(1, "a");
+    list.add(1, "b");
+    list.add(2, "c");
+    list.remove(1);
+    int nodes = 0;
+    for (auto *node = list.head; node != nullptr; node = node->next) nodes++;
+    EXPECT_EQ(list.size, nodes);
+    EXPECT_LT(nodes, 3);
+}

@@ -51,3 +51,19 @@ def test_empty_min_heap_raises():
         heap.get_min()
     with pytest.raises(IndexError):
         heap.extract_min()
+
+
+def printed_values(out):
+    """The number at the end of each printed line, whatever the format."""
+    return sorted(int(line.split()[-1]) for line in out.splitlines() if line.strip())
+
+
+@pytest.mark.parametrize("module, cls", [(max_heap, "MaxHeap"), (min_heap, "minHeap")], ids=["max", "min"])
+def test_show_prints_every_item(module, cls, capsys):
+    values = [5, 3, 8, 1]
+    heap = getattr(module, cls)()
+    for v in values:
+        heap.add(v)
+    capsys.readouterr()
+    heap.show()
+    assert printed_values(capsys.readouterr().out) == sorted(values)

@@ -30,20 +30,42 @@ TEST(DepthFirstSearch, VisitsEachReachableVertexOnce) {
     EXPECT_EQ(std::set<int>(graph.path.begin(), graph.path.end()), (std::set<int>{0, 1, 2, 3}));
 }
 
-// A depth-first traversal goes as deep as possible before backtracking:
-// starting at 0, after visiting 1 it must visit 1's child 3 before 2.
-//   0 -> 1 -> 3
-//   0 -> 2
+// True if `path` is an order a depth-first search could produce from path[0].
+// DFS may pick neighbours in any order, but it may only backtrack from a
+// vertex once all of that vertex's neighbours have been visited.
+static bool isDepthFirstOrder(const std::vector<std::pair<int, int>> &edges,
+                              const std::vector<int> &path) {
+    auto hasEdge = [&](int from, int to) {
+        return std::find(edges.begin(), edges.end(), std::make_pair(from, to)) != edges.end();
+    };
+    std::set<int> visited = {path[0]};
+    auto hasUnvisitedNeighbour = [&](int v) {
+        for (const auto &[from, to] : edges)
+            if (from == v && !visited.count(to)) return true;
+        return false;
+    };
+    std::vector<int> active = {path[0]};  // the current chain from the start
+    for (size_t i = 1; i < path.size(); i++) {
+        int next = path[i];
+        while (!active.empty() && !hasEdge(active.back(), next)) {
+            if (hasUnvisitedNeighbour(active.back())) return false;  // backtracked too early
+            active.pop_back();
+        }
+        if (active.empty()) return false;
+        active.push_back(next);
+        visited.insert(next);
+    }
+    return true;
+}
+
+// From 3, DFS must go on to 1 (still unvisited) before backtracking to 2.
+//   0 -> 1, 0 -> 2, 0 -> 3, 3 -> 1
 TEST(DepthFirstSearch, GoesDeepBeforeWide) {
+    std::vector<std::pair<int, int>> edges = {{0, 1}, {0, 2}, {0, 3}, {3, 1}};
     Graph graph(4);
-    graph.addEdge(0, 1);
-    graph.addEdge(0, 2);
-    graph.addEdge(1, 3);
+    for (const auto &[from, to] : edges) graph.addEdge(from, to);
     captureStdout([&] { graph.deepFirtSearch(0); });
     std::vector<int> path(graph.path.begin(), graph.path.end());
     ASSERT_EQ(path.size(), 4u);
-    auto pos = [&](int v) { return std::find(path.begin(), path.end(), v) - path.begin(); };
-    if (pos(1) < pos(2)) {
-        EXPECT_LT(pos(3), pos(2)) << "visited 1 but went to 2 before 1's child 3";
-    }
+    EXPECT_TRUE(isDepthFirstOrder(edges, path)) << "path: " << testing::PrintToString(path);
 }

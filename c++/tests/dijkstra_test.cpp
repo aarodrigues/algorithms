@@ -54,3 +54,29 @@ TEST(Dijkstra, LargeWeightsAreNotCappedByInfinity) {
     auto distances = distancesFrom(graph, 0);
     EXPECT_EQ(distances["1"], 100000);
 }
+
+// One-way edges: 0 -> 1 -> 2 -> 0. From 1, reaching 0 means going through 2.
+TEST(Dijkstra, DirectedGraph) {
+    Graph<int> graph(3, false);
+    graph.addEdge(0, 1, 5);
+    graph.addEdge(1, 2, 5);
+    graph.addEdge(2, 0, 1);
+    auto distances = distancesFrom(graph, 1);
+    EXPECT_EQ(distances["1"], 0);
+    EXPECT_EQ(distances["2"], 5);
+    EXPECT_EQ(distances["0"], 6);  // 1 -> 2 -> 0, not the reverse of 0 -> 1
+}
+
+// Vertices that can't be reached must keep the "infinite" distance: larger
+// than any real path in the graph.
+TEST(Dijkstra, UnreachableVerticesStayInfinite) {
+    Graph<int> graph(4);
+    graph.addEdge(0, 1, 1);
+    graph.addEdge(2, 3, 1);  // a separate piece of the graph
+    auto distances = distancesFrom(graph, 0);
+    EXPECT_EQ(distances["0"], 0);
+    EXPECT_EQ(distances["1"], 1);
+    const int total_weight = 2;
+    EXPECT_GT(distances["2"], total_weight);
+    EXPECT_GT(distances["3"], total_weight);
+}

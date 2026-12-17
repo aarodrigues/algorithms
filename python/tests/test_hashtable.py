@@ -48,3 +48,13 @@ def test_adding_existing_key_updates_value(table):
     table.add("k", "new")
     assert table.get("k").value == "new"
     assert table.itens_number == 1
+
+
+def test_show_itens_prints_every_pair(table, capsys):
+    # Keys 0, 10 and 20 share a bucket, so this also checks chains.
+    for key in (0, 10, 20, 3):
+        table.add(key, f"v{key}")
+    capsys.readouterr()
+    table.show_itens()
+    printed = sorted(capsys.readouterr().out.splitlines())
+    assert printed == sorted(["0 -> v0", "10 -> v10", "20 -> v20", "3 -> v3"])

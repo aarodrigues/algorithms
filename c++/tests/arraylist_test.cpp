@@ -45,3 +45,15 @@ TEST_F(ArrayListTest, ClearAllElements) {
     alist.add(42);
     EXPECT_EQ(alist.get(0), 42);
 }
+
+TEST_F(ArrayListTest, GetOutOfRangeThrows) {
+    EXPECT_ANY_THROW(alist.get(5));
+    EXPECT_ANY_THROW(alist.get(100));
+    EXPECT_ANY_THROW(alist.get(-1));
+}
+
+TEST_F(ArrayListTest, RemoveOutOfRangeThrows) {
+    EXPECT_ANY_THROW(alist.remove(5));
+    EXPECT_ANY_THROW(alist.remove(-1));
+    EXPECT_EQ(alist.size(), 5);
+}

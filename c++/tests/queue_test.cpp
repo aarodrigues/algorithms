@@ -24,3 +24,14 @@ TEST(Queue, PrintEmptyQueue) {
     Queue<int> queue;
     EXPECT_NO_FATAL_FAILURE(test_helpers::captureStdout([&] { queue.print(); }));
 }
+
+TEST(Queue, ThrowsWhenEmpty) {
+    Queue<int> queue;
+    EXPECT_ANY_THROW(queue.get());
+}
+
+TEST(Queue, PrintShowsItemsFromFrontToBack) {
+    Queue<int> queue;
+    for (int i = 1; i <= 3; i++) queue.add(i);
+    EXPECT_EQ(test_helpers::captureStdout([&] { queue.print(); }), "1 2 3\n");
+}

@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "test_helpers.hpp"
 #include "binarysearchtree.hpp"
 
@@ -40,6 +42,16 @@ TEST(BinarySearchTree, RemoveMissingKeyDoesNothing) {
     auto tree = sampleTree();
     tree.remove(999);
     EXPECT_EQ(inOrder(tree).size(), 7u);
+}
+
+TEST(BinarySearchTree, InsertExistingKeyAddsNoNode) {
+    auto tree = sampleTree();
+    tree.insert(50, "again");
+    auto output = inOrder(tree);
+    EXPECT_EQ(output.size(), 7u);
+    EXPECT_EQ(std::count_if(output.begin(), output.end(),
+                            [](const std::string &line) { return line.rfind("50:", 0) == 0; }),
+              1);
 }
 
 TEST(BinarySearchTree, PrintEmptyTree) {
