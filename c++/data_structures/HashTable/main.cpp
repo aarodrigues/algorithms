@@ -16,7 +16,16 @@ int main()
     ht.add("test4","coco");
     ht.add("test5","cucu");
 
-    std::cout << ht.get("test5") << std::endl;
+    ht.add("test5","hahahaha");
+
+    auto result = ht.get("test5");
+
+    if (result.has_value()) {
+        std::cout << result.value() << std::endl;
+    } else {
+        std::cout << "Not found!" << std::endl;
+    }
+    
 
     return 0;
 }

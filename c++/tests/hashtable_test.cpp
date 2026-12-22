@@ -24,7 +24,7 @@ TEST(HashTable, RemoveDeletesOnlyThatKey) {
     HashTable<std::string> table;
     for (int i = 0; i < 30; i++) table.add("key" + std::to_string(i), "value" + std::to_string(i));
     table.remove("key7");
-    EXPECT_EQ(table.get("key7"), "Not found!");
+    EXPECT_EQ(table.get("key7"), std::nullopt);
     EXPECT_EQ(table.elements_numbers, 29);
     for (int i = 0; i < 30; i++) {
         if (i != 7) EXPECT_EQ(table.get("key" + std::to_string(i)), "value" + std::to_string(i)) << i;

@@ -1,8 +1,9 @@
 #include <iostream>
 #include <sstream>
 #include <bitset>
+#include <optional>
 
-template<class T>
+template<typename T>
 class HashTable {
     public:
         class Node {
@@ -23,64 +24,71 @@ class HashTable {
     int array_size = default_value;
     int elements_numbers = 0;
 
-    int getIndex(const std::string &key) {
+    size_t getIndex(const std::string &key) {
         std::hash<std::string> str_hash;
         std::size_t hash = str_hash(key);
         return hash % array_size;
     }
 
     void add(const std::string &key, T value) {
-        int index = getIndex(key);
+        size_t index = getIndex(key);
         if(array[index] == nullptr) {
             array[index] = new Node(key, value);
         }else {
             Node *current = array[index];
-            while(current->next != nullptr) {
+            while(current != nullptr) {
+                if(current->key == key) {
+                    current->value = value;
+                    return;
+                }
                 current = current->next;
             }
-            current->next = new Node(key, value);
+            Node *node = new Node(key, value);
+            node->next = array[index];
+            array[index] = node;
         }
         elements_numbers++;
     }
 
-    T get(const std::string &key) {
-        int index = getIndex(key);
+    std::optional<T> get(const std::string &key) {
+        size_t index = getIndex(key);
         if(array[index] != nullptr) {
-            if(array[index]->key.compare(key) == 0) {
-                return array[index]->value;
-            }else {
-                Node *current = array[index];
-                while(current->next != nullptr) {
-                    if(current->key.compare(key) == 0) {
-                        return current->value;
-                    }
-                    current = current->next;
-                }
-            }
-        }
-        return std::string("Not found!");
-    }
-
-    void remove(const std::string &key) {
-        int index = getIndex(key);
-        if(array[index] == nullptr)
-            return;
-
-        Node* trash;
-        if(array[index]->key.compare(key) == 0) {
-            trash = array[index];
-            array[index] = array[index]->next;
-        }else {
             Node *current = array[index];
-            while(current->next != nullptr) {
+            while(current != nullptr) {
                 if(current->key.compare(key) == 0) {
-                    trash = current;
-                    current = current->next;
+                    return current->value;
                 }
                 current = current->next;
             }
         }
-        delete(trash);
-        elements_numbers--;
+        return std::nullopt;
+    }
+
+    void remove(const std::string &key) {
+        size_t index = getIndex(key);
+        if(array[index] == nullptr)
+            return;
+
+        Node* trash = nullptr;
+        if(array[index]->key.compare(key) == 0) {
+            trash = array[index];
+            array[index] = array[index]->next;
+        }else {
+            Node *prev = array[index];
+            Node *current = array[index]->next;
+            while(current != nullptr) {
+                if(current->key.compare(key) == 0) {
+                    trash = current;
+                    prev->next = current->next;
+                    break;
+                }
+                prev = current;
+                current = current->next;
+            }
+        }
+        if(trash) {
+            delete(trash);
+            elements_numbers--;
+        }
     }
 };

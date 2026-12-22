@@ -7,8 +7,8 @@ TEST(HashTableIntValues, AddAndGet) {
     HashTable<int> table;
     table.add("one", 1);
     table.add("two", 2);
-    EXPECT_EQ(table.get("one"), 1);
-    EXPECT_EQ(table.get("two"), 2);
+    EXPECT_EQ(table.get("one").value(), 1);
+    EXPECT_EQ(table.get("two").value(), 2);
 }
 
 TEST(HashTableIntValues, Remove) {
@@ -17,5 +17,5 @@ TEST(HashTableIntValues, Remove) {
     table.add("two", 2);
     table.remove("one");
     EXPECT_EQ(table.elements_numbers, 1);
-    EXPECT_EQ(table.get("two"), 2);
+    EXPECT_EQ(table.get("two").value(), 2);
 }
