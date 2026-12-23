@@ -31,16 +31,22 @@ int main()
     // rsort.sort(array,10);
     // rsort.print(array,10);
 
-    std::cout<<"Hello MergeSort!\n";
-    MergeSort msort;
-    msort.sort(array,10);
-    msort.print(array,10);
+    // std::cout<<"Hello MergeSort!\n";
+    // MergeSort msort;
+    // msort.sort(array,10);
+    // msort.print(array,10);
 
 
     // std::cout<<"Hello QuickSort!\n";
     // QuickSort qsort;
     // qsort.sort(array,10);
     // qsort.print(array,10);
+
+    std::cout<<"Hello Radix Sort!\n";
+    RadixSort rsort;
+    rsort.radixsort(array);
+    rsort.print(array);
+    
     
 
     return 0;

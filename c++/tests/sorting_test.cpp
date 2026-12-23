@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <span>
 
 #include "test_helpers.hpp"
 #include "bubblesort.hpp"
@@ -50,5 +51,6 @@ TEST(Sorting, QuickSort) {
 // This radix sort works on non-negative numbers only.
 TEST(Sorting, RadixSortNonNegative) {
     RadixSort sorter;
-    expectSortsLikeStdSort([&](int *a, int n) { sorter.radixsort(a, n); }, sortingInputs(0, 100000));
+    expectSortsLikeStdSort([&](int *a, int n) { sorter.radixsort(std::span<int>(a, n)); },
+                           sortingInputs(0, 100000));
 }
