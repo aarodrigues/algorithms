@@ -1,27 +1,28 @@
 #include <iostream>
 #include <map>
-#include <list>
+#include <vector>
 #include <set>
+#include <limits>
 
-#define INFINIT INT16_MAX
+// #define INFINIT INT16_MAX
 
 template<typename T>
 class Graph {
      public:
         int num_vertices;
         bool bidiretional;
+        const int INF = std::numeric_limits<int>::max();
         // map content: from_node -> pair(to_node, weight)  
-        std::map<T,std::list<std::pair<T,int>>> adjacency_map;
+        std::map<T,std::vector<std::pair<T,int>>> adjacency_map;
         
-        Graph(const int &num_vertices, bool bidiretional=true) {
-            this->num_vertices = num_vertices;
-            this->bidiretional = bidiretional;
-        }
+        Graph(const int &num_vertices, bool bidiretional=true) : num_vertices(num_vertices), bidiretional(bidiretional) {}
 
         void addEdge(const T &from_vertice, const T &&to_vertice, const int &weight) {
-            adjacency_map[from_vertice].push_back(make_pair(to_vertice,weight));
+            adjacency_map[from_vertice].push_back(std::make_pair(to_vertice,weight));
             if(this->bidiretional) {
-                adjacency_map[to_vertice].push_back(make_pair(from_vertice,weight));
+                adjacency_map[to_vertice].push_back(std::make_pair(from_vertice,weight));
+            }else {
+                adjacency_map[to_vertice];   // creates an empty edge list for a sink vertex
             }
         }
 
@@ -39,12 +40,13 @@ class Graph {
             std::map<T,int> vertice_distances;
 
             for(auto adj_vertice : adjacency_map) {
-                vertice_distances[adj_vertice.first] = INFINIT;
+                vertice_distances[adj_vertice.first] = std::numeric_limits<int>::max();
+
             }
 
             std::set<std::pair<int,T>> min_distance;
             vertice_distances[start_vertice] = 0;
-            min_distance.insert(make_pair(0,start_vertice));
+            min_distance.insert(std::make_pair(0,start_vertice));
 
             while(!min_distance.empty()) {
                 auto pair = *(min_distance.begin());
@@ -57,13 +59,13 @@ class Graph {
                         // I set is not possible to update an unique value from pair is not possible 
                         // So it is necessary to remove the old pair and insert a new one
                         T destination_vertice = child_pair.first;
-                        auto v_item = min_distance.find(make_pair(vertice_distances[destination_vertice], destination_vertice));
+                        auto v_item = min_distance.find(std::make_pair(vertice_distances[destination_vertice], destination_vertice));
                         if(v_item != min_distance.end()) {
                             min_distance.erase(v_item);
                         }
                         // Insert new pair to update distance
                         vertice_distances[destination_vertice] = v_distance + child_pair.second;
-                        min_distance.insert(make_pair(vertice_distances[destination_vertice], destination_vertice));
+                        min_distance.insert(std::make_pair(vertice_distances[destination_vertice], destination_vertice));
                     }
                 }
             }

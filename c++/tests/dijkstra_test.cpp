@@ -67,6 +67,19 @@ TEST(Dijkstra, DirectedGraph) {
     EXPECT_EQ(distances["0"], 6);  // 1 -> 2 -> 0, not the reverse of 0 -> 1
 }
 
+// One-way edges into vertex 2, which has no outgoing edges (a sink).
+// Its distance must still be computed: 0 -> 1 -> 2 costs 2 + 3.
+TEST(Dijkstra, DirectedGraphWithSinkVertex) {
+    Graph<int> graph(3, false);
+    graph.addEdge(0, 1, 2);
+    graph.addEdge(1, 2, 3);
+    graph.addEdge(0, 2, 10);
+    auto distances = distancesFrom(graph, 0);
+    EXPECT_EQ(distances["0"], 0);
+    EXPECT_EQ(distances["1"], 2);
+    EXPECT_EQ(distances["2"], 5);
+}
+
 // Vertices that can't be reached must keep the "infinite" distance: larger
 // than any real path in the graph.
 TEST(Dijkstra, UnreachableVerticesStayInfinite) {
