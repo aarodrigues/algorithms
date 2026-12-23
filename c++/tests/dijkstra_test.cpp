@@ -1,28 +1,27 @@
 #include <map>
 #include <string>
+#include <type_traits>
 
 #include "test_helpers.hpp"
 #include "dijkstra.hpp"
 
-using test_helpers::captureStdout;
-using test_helpers::lines;
-
-// dijkstra() only prints the distances, so the test parses its output:
-// "<vertex> is located at distance of <distance>".
+// Runs dijkstra() and keys the result by the vertex's name, so tests on
+// Graph<int> and Graph<std::string> can both check distances["1"].
 template <typename T>
-std::map<std::string, int> distancesFrom(Graph<T> &graph, const T &start) {
+std::map<std::string, int> distancesFrom(const Graph<T> &graph, const T &start) {
     std::map<std::string, int> result;
-    const std::string separator = " is located at distance of ";
-    for (const auto &line : lines(captureStdout([&] { graph.dijkstra(start); }))) {
-        auto at = line.find(separator);
-        if (at == std::string::npos) continue;
-        result[line.substr(0, at)] = std::stoi(line.substr(at + separator.size()));
+    for (const auto &[vertex, distance] : graph.dijkstra(start)) {
+        if constexpr (std::is_same_v<T, std::string>) {
+            result[vertex] = distance;
+        } else {
+            result[std::to_string(vertex)] = distance;
+        }
     }
     return result;
 }
 
 TEST(Dijkstra, PrefersCheaperIndirectPath) {
-    Graph<std::string> graph(3);
+    Graph<std::string> graph;
     graph.addEdge("Salvador", "Feira de Santana", 3);
     graph.addEdge("Salvador", "Camacari", 1);
     graph.addEdge("Camacari", "Feira de Santana", 1);
@@ -33,7 +32,7 @@ TEST(Dijkstra, PrefersCheaperIndirectPath) {
 }
 
 TEST(Dijkstra, ClassicExample) {
-    Graph<int> graph(6);
+    Graph<int> graph;
     graph.addEdge(0, 1, 7);
     graph.addEdge(0, 2, 9);
     graph.addEdge(0, 5, 14);
@@ -49,7 +48,7 @@ TEST(Dijkstra, ClassicExample) {
 }
 
 TEST(Dijkstra, LargeWeightsAreNotCappedByInfinity) {
-    Graph<int> graph(2);
+    Graph<int> graph;
     graph.addEdge(0, 1, 100000);
     auto distances = distancesFrom(graph, 0);
     EXPECT_EQ(distances["1"], 100000);
@@ -57,7 +56,7 @@ TEST(Dijkstra, LargeWeightsAreNotCappedByInfinity) {
 
 // One-way edges: 0 -> 1 -> 2 -> 0. From 1, reaching 0 means going through 2.
 TEST(Dijkstra, DirectedGraph) {
-    Graph<int> graph(3, false);
+    Graph<int> graph(Direction::Directed);
     graph.addEdge(0, 1, 5);
     graph.addEdge(1, 2, 5);
     graph.addEdge(2, 0, 1);
@@ -70,7 +69,7 @@ TEST(Dijkstra, DirectedGraph) {
 // One-way edges into vertex 2, which has no outgoing edges (a sink).
 // Its distance must still be computed: 0 -> 1 -> 2 costs 2 + 3.
 TEST(Dijkstra, DirectedGraphWithSinkVertex) {
-    Graph<int> graph(3, false);
+    Graph<int> graph(Direction::Directed);
     graph.addEdge(0, 1, 2);
     graph.addEdge(1, 2, 3);
     graph.addEdge(0, 2, 10);
@@ -83,7 +82,7 @@ TEST(Dijkstra, DirectedGraphWithSinkVertex) {
 // Vertices that can't be reached must keep the "infinite" distance: larger
 // than any real path in the graph.
 TEST(Dijkstra, UnreachableVerticesStayInfinite) {
-    Graph<int> graph(4);
+    Graph<int> graph;
     graph.addEdge(0, 1, 1);
     graph.addEdge(2, 3, 1);  // a separate piece of the graph
     auto distances = distancesFrom(graph, 0);
