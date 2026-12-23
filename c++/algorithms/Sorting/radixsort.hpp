@@ -6,6 +6,7 @@ class RadixSort {
         int radix_array[10];
         
         int getMax(int *array, const int &size) {
+            if (size <= 1) return 0;
             int max = array[0];
             for(int i = 0;i<size;i++) {
                 if(array[i] > max) {
