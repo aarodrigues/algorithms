@@ -5,7 +5,7 @@
 int main()
 {
     std::cout<<"Hello Breasth First Search!\n";
-    Graph graph(8);
+    Graph<int> graph;
     graph.addEdge(0, 1);
     graph.addEdge(1, 0);
     graph.addEdge(1, 4);
@@ -25,7 +25,8 @@ int main()
     graph.addEdge(2, 7);
     graph.addEdge(7, 2);
 
-    graph.deepFirtSearch(0);
+    auto path = graph.deepFirtSearch(0);
+    graph.printPath(path);
 
     return 0;
 }

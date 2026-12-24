@@ -1,33 +1,39 @@
 #include <algorithm>
-#include <list>
 #include <set>
+#include <vector>
 
 #include "test_helpers.hpp"
 #include "dfs.hpp"
 
 using test_helpers::captureStdout;
 
+// deepFirtSearch() also logs each step; captureStdout keeps that out of the test output.
+std::vector<int> dfsFrom(Graph<int> &graph, int start) {
+    std::vector<int> path;
+    captureStdout([&] { path = graph.deepFirtSearch(start); });
+    return path;
+}
+
 TEST(DepthFirstSearch, FollowsAChainToTheEnd) {
-    Graph graph(4);
+    Graph<int> graph;
     graph.addEdge(0, 1);
     graph.addEdge(1, 2);
     graph.addEdge(2, 3);
-    captureStdout([&] { graph.deepFirtSearch(0); });
-    EXPECT_EQ(graph.path, (std::list<int>{0, 1, 2, 3}));
+    EXPECT_EQ(dfsFrom(graph, 0), (std::vector<int>{0, 1, 2, 3}));
 }
 
 TEST(DepthFirstSearch, VisitsEachReachableVertexOnce) {
-    Graph graph(6);
+    Graph<int> graph;
     graph.addEdge(0, 1);
     graph.addEdge(0, 2);
     graph.addEdge(1, 3);
     graph.addEdge(2, 3);
     graph.addEdge(3, 0);
     graph.addEdge(4, 5);  // unreachable from 0
-    captureStdout([&] { graph.deepFirtSearch(0); });
-    EXPECT_EQ(graph.path.front(), 0);
-    EXPECT_EQ(graph.path.size(), 4u);
-    EXPECT_EQ(std::set<int>(graph.path.begin(), graph.path.end()), (std::set<int>{0, 1, 2, 3}));
+    const auto path = dfsFrom(graph, 0);
+    ASSERT_EQ(path.size(), 4u);
+    EXPECT_EQ(path.front(), 0);
+    EXPECT_EQ(std::set<int>(path.begin(), path.end()), (std::set<int>{0, 1, 2, 3}));
 }
 
 // True if `path` is an order a depth-first search could produce from path[0].
@@ -62,10 +68,9 @@ static bool isDepthFirstOrder(const std::vector<std::pair<int, int>> &edges,
 //   0 -> 1, 0 -> 2, 0 -> 3, 3 -> 1
 TEST(DepthFirstSearch, GoesDeepBeforeWide) {
     std::vector<std::pair<int, int>> edges = {{0, 1}, {0, 2}, {0, 3}, {3, 1}};
-    Graph graph(4);
+    Graph<int> graph;
     for (const auto &[from, to] : edges) graph.addEdge(from, to);
-    captureStdout([&] { graph.deepFirtSearch(0); });
-    std::vector<int> path(graph.path.begin(), graph.path.end());
+    const auto path = dfsFrom(graph, 0);
     ASSERT_EQ(path.size(), 4u);
     EXPECT_TRUE(isDepthFirstOrder(edges, path)) << "path: " << testing::PrintToString(path);
 }
