@@ -42,6 +42,7 @@ function(add_study_module name)
 endfunction()
 
 foreach(dir
+        algorithms/AStar
         algorithms/BinarySearch
         algorithms/BreadthFirstSearch
         algorithms/DepthFirstSearch

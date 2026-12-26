@@ -36,6 +36,7 @@ function(add_study_test module)
 endfunction()
 
 add_study_test(arraylist)
+add_study_test(astar)
 add_study_test(avltree)
 add_study_test(bfs)
 add_study_test(binarysearch)
