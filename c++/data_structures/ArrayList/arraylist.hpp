@@ -1,59 +1,59 @@
-#include <iostream>
-#include <sstream>
+#pragma once
+
+#include <memory>
+#include <stdexcept>
 
 template<class T>
 class ArrayList {
     public:
 
         void add(const T &item) {
-            resize();
-            array[elements_numbers++] = item; 
+            growIfFull();
+            array_[elements_numbers++] = item; 
         }
 
-        T get(const int &index) {
-            isValidIndex(index);
-            return array[index];
+        T get(const int &index) const {
+            checkIndex(index);
+            return array_[index];
         }
 
         void remove(const int &index) {
-            isValidIndex(index);
-            resize();
-            for(int i = index; i < elements_numbers; i++) {
-                array[i] = array[i+1];
+            checkIndex(index);
+            for(int i = index; i < elements_numbers-1; i++) {
+                array_[i] = array_[i+1];
             }
             elements_numbers--;
         }
 
-        int size() {
+        int size() const {
             return elements_numbers;
         }
 
         void clear() {
-            delete[] array;
             elements_numbers = 0;
             array_size = default_size;
-            array = new T[default_size];
+            // Assigning a new array frees the old one, no need of reset()
+            array_ = std::make_unique<T[]>(default_size);
         }
 
     private:
 
         static const int default_size = 2;
-        T *array = new T[default_size];
+        std::unique_ptr<T[]> array_ = std::make_unique<T[]>(default_size);
         int array_size = default_size;
         int elements_numbers = 0;
     
-        void resize() {
+        void growIfFull() {
             if(elements_numbers < array_size) return;
             array_size *= 2;
-            T *temp = new T[array_size];
+            std::unique_ptr<T[]> temp = std::make_unique<T[]>(array_size);
             for(int i = 0; i < elements_numbers; i++) {
-                temp[i] = array[i];
+                temp[i] = array_[i];
             }
-            delete[] array;
-            array = temp;
+            array_ = std::move(temp);
         }
 
-        void isValidIndex(const int &index) {
+        void checkIndex(const int &index) const {
             if(index < 0 || index >= elements_numbers) {
                 throw std::out_of_range("Index out of range");
             }
