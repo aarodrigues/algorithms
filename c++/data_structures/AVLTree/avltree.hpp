@@ -1,151 +1,222 @@
+#pragma once
+
 #include <iostream>
+
+
+
+enum class PrintOrder {
+    PRE_ORDER,
+    IN_ORDER,
+    POST_ORDER
+};
 
 class AVLTree {
     public:
         class Node {
             public:
-                int key;
-                int value;
-                int height;
+                int key, value, height;
                 Node *left, *right;
 
-                Node(const int &key, const int &value) {
-                    this->key = key;
-                    this->value = value;
-                    this->height = 1;
-                    this->left = nullptr;
-                    this->right = nullptr;
-                }
+                Node(const int &key, const int &value) : 
+                    key(key), value(value), height(1), left(nullptr), right(nullptr) {}
         };
 
-        Node *root = nullptr;
+        AVLTree() = default;
+
+        // Frees every node when the tree goes out of scope.
+        ~AVLTree() {
+            destroy(root);
+        }
+
+        // Copying would share the same nodes, and both trees would delete
+        // them. Forbid it; moving hands the nodes over instead.
+        AVLTree(const AVLTree &) = delete;
+        AVLTree &operator=(const AVLTree &) = delete;
+
+        AVLTree(AVLTree &&other) noexcept : root(other.root) {
+            other.root = nullptr;
+        }
+
+        AVLTree &operator=(AVLTree &&other) noexcept {
+            if (this != &other) {
+                destroy(root);
+                root = other.root;
+                other.root = nullptr;
+            }
+            return *this;
+        }
+
+        int height(Node *node) {
+            return node ? node->height : 0;
+        }
+
+        int max(const int &a, const int &b) {
+            return (a > b) ? a : b;
+        }
 
         void insert(const int &key, const int &value){
-            if(root == nullptr) {
-                root = new Node(key,value);
-                return;
-            }
             root = insert(root, key, value);
         }
-        
-        Node* insert(Node *node, const int &key, const int &value){
-            if(node->key > key) {
-                if(node->left == nullptr) {
-                    node->left = new Node(key, value);
-                }else {
-                    insert(node->left, key, value);            
-                }
-            }else if(node->key < key) {
-                if(node->right == nullptr) {
-                    node->right = new Node(key, value);
-                }else {
-                    insert(node->right, key, value);            
-                }
-            }else {
-                std::cout << "Duplicated keys is not allowed" << std::endl;
-                return node;
-            }
-        
-            node->height = max(height(node->left),height(node->right)) + 1;
-            int balance = getBalance(*node);
-        
-            /**
-             * If balance > 1 left branch is bigger 
-            */
-       
-            // left-left case 
-            if(balance > 1 && key < node->left->key) {
-                std::cout << "rebalanced" << std::endl;
-                return rightRotate(node);
-            }
-            // left-right case
-            if(balance > 1 && key > node->left->key) {
-                node->left = leftRotate(node);
-                return rightRotate(node);
-            }
-        
-            /**
-             * If balance < 1 right branch is bigger 
-            */
-       
-            //right-right case
-            if(balance < -1 && key > node->right->key) {
-                return leftRotate(node);
-            }
-            // right-left case
-            if(balance < -1 && key < node->right->key) {
-                node->right = rightRotate(node);
-                return leftRotate(node);
-            }
-        
-            return node;
-        }
-        
+
         bool remove(const int &key){
             if(root == nullptr) return false;
-            remove(*root,key);
+            if(!contains(key)) return false;
+            root = remove(root, key);
+            return true;
         }
-        
-        bool remove(Node &node, const int &key){
-            if(node.key == key) {
-                Node *trash = &node;
-        
-                //Case 1 No child
-                if(node.left == nullptr && node.right == nullptr) {
-                    delete(trash);
-                } 
-                
-                // Case 2 One child
-                else if (node.left == nullptr){
-                    trash = node.right;
-                    node = *node.right;
-                }else if(node.right == nullptr)
-                {
-                    trash = node.left;
-                    node = *node.left;
-                }
-                
-                // Case 3 Two children
-                else {
-                    Node min = getMin(*node.right);
-                    node.key = min.key;
-                    node.value = min.value;
-                    remove(*node.right, node.key);
-                }
-                return true;
+
+        int* find(const int &key){
+            Node *node = root;
+            while(node != nullptr){
+                if(key == node->key) return &node->value;
+                else if(key < node->key) node = node->left;
+                else node = node->right;
             }
-            
-            else if(node.key < key) {
-                remove(*node.left, key);
-            }else if(node.key > key) {
-                remove(*node.right,key);
-            }
-            return false;
+            return nullptr; // or throw an exception if key not found
         }
-        
-        bool find(Node &node, const int &key){
-            if(node.key == key) {
-                return true;
-            }
-            if(node.key > key) {
-                if(node.left == nullptr) return false;
-                find(*node.left,key);
-            }else {
-                if(node.right == nullptr) return false;
-                find(*node.right,key);
-            }
-        }
-        
+
         bool contains(const int &key){
-            return find(*root, key);
+            int *value = find(key);
+            return value != nullptr;
         }
-        
-        void print(){
-            printInOrder(*root);
+
+        void print(PrintOrder order = PrintOrder::IN_ORDER){
+            if (root == nullptr) return;
+            switch(order){
+                case PrintOrder::PRE_ORDER:
+                    printPreOrder(*root);
+                    break;
+                case PrintOrder::IN_ORDER:
+                    printInOrder(*root);
+                    break;
+                case PrintOrder::POST_ORDER:
+                    printPostOrder(*root);
+                    break;
+            }
         }
+
+    private:
+        Node *root = nullptr;
+
+        void destroy(Node *node) {
+            if (node == nullptr) return;
+            destroy(node->left);
+            destroy(node->right);
+            delete node;
+        }
+
+        Node* insert(Node *node, const int &key, const int &value){
+            // 1. Empty tree case
+            if(node == nullptr){
+                return new Node(key, value);
+            }
+            // 2. Insert in left or right subtree
+            if(key < node->key){
+                node->left = insert(node->left, key, value);
+            }else if(key > node->key){
+                node->right = insert(node->right, key, value);
+            }else{
+                // overwrite value if key already exists
+                node->value = value;
+                return node;
+            }
+            // 3. Update height
+            node->height = 1 + max(height(node->left), height(node->right));
+            // 4. Rebalance the tree
+            node = rebalance(node);
+            return node;
+        }
+
+        Node* remove(Node *node, const int &key){
+            if(node == nullptr) return nullptr;
+
+            if(key < node->key){
+                node->left = remove(node->left, key);
+            }else if(key > node->key){
+                node->right = remove(node->right, key);
+            }else{
+                // Node with only one child or no child
+                if(node->left == nullptr){
+                    Node *temp = node->right;
+                    delete node;
+                    return temp;
+                }else if(node->right == nullptr){
+                    Node *temp = node->left;
+                    delete node;
+                    return temp;
+                }
+                // Node with two children: Get the inorder successor (smallest in the right subtree)
+                Node *temp = getMin(node->right);
+                // Copy the inorder successor's content to this node
+                node->key = temp->key;
+                node->value = temp->value;
+                // Delete the inorder successor
+                node->right = remove(node->right, temp->key);
+            }
+            // Update height and rebalance
+            node->height = 1 + max(height(node->left), height(node->right));
+            return rebalance(node);
+        }
+
+        Node* getMin(Node *node){
+            Node *current = node;
+            while(current && current->left != nullptr){
+                current = current->left;
+            }
+            return current;
+        }
+
+
+
+        int balanceFactor(Node *node) {
+            return node ? height(node->left) - height(node->right) : 0;
+        }
+
+        /*
+        * AVL Tree can be rebalance using one of the follows operations
+        * Left-left -> Rotate right
+        * Right-right -> Rotate left
+        * Right-Left -> Rotate right then left 
+        * Left-Right -> Rotate left then right
+        */
+        Node* rebalance(Node *node){
+            int bf = balanceFactor(node);
+            // Left branch heavy
+            if(bf > 1){
+                if(balanceFactor(node->left) < 0){
+                    node->left = leftRotate(node->left);
+                }
+                return rightRotate(node);
+            }
+            // Right branch heavy
+            if(bf < -1){
+                if(balanceFactor(node->right) > 0){
+                    node->right = rightRotate(node->right);
+                }
+                return leftRotate(node);
+            }
+            return node;
+        }
+
+        Node* leftRotate(Node *node){
+            Node *newRoot = node->right;
+            node->right = newRoot->left;
+            newRoot->left = node;
+            node->height = 1 + max(height(node->left), height(node->right));
+            newRoot->height = 1 + max(height(newRoot->left), height(newRoot->right));
+            return newRoot;
+        }
+
+        Node* rightRotate(Node *node){
+            Node *newRoot = node->left;
+            node->left = newRoot->right;
+            newRoot->right = node;
+            node->height = 1 + max(height(node->left), height(node->right));
+            newRoot->height = 1 + max(height(newRoot->left), height(newRoot->right));
+            return newRoot;
+        }
+
         void printInOrder(Node &node){
-            
-        
             if(node.left != nullptr){
                 printInOrder(*node.left);
             }
@@ -154,82 +225,25 @@ class AVLTree {
                 printInOrder(*node.right);
             }
         }
+
         void printPreOrder(Node &node){
             std::cout << node.key << std::endl;
              if(node.left != nullptr){
-                printInOrder(*node.left);
+                printPreOrder(*node.left);
             }
             if(node.right != nullptr) {
-                printInOrder(*node.right);
+                printPreOrder(*node.right);
             }
         }
-        void printPosOrder(Node &node){
+
+        void printPostOrder(Node &node){
              if(node.left != nullptr){
-                printInOrder(*node.left);
+                printPostOrder(*node.left);
             }
             if(node.right != nullptr) {
-                printInOrder(*node.right);
+                printPostOrder(*node.right);
             }
             std::cout << node.value << std::endl;
         }
-        
-        Node getMin(){
-           return getMin(*root);
-        
-        }
-        
-        Node getMin(Node &node){
-           if(node.left == nullptr) {
-               return node;
-           }else {
-               getMin(*node.left);
-           }
-        }
-        
-        int height(Node *node) {
-            if(node == nullptr) return 0;
-            return node->height;
-        }
-        
-        int max(const int &a, const int &b) {
-            return (a > b) ? a : b;
-        }
-        
-        int getBalance(Node &node) {
-            return height(node.left) - height(node.right);
-        }
-        
-        /*
-        * AVL Tree can be rebalance using one of the follows operations
-        * Left-left -> Rotate right
-        * Right-right -> Rotate left
-        * Right-Left -> Rotate right then left 
-        * Left-Right -> Rotate left then right
-        */
-        
-        Node* leftRotate(Node *node){
-            Node *pivot = node->right;
-            Node *p_left_branch = pivot->left;
-        
-            pivot->left = node;
-            node->right = p_left_branch;
-        
-            node->height = max(node->left->height, node->right->height) + 1;
-            pivot->height = max(pivot->left->height, pivot->right->height) + 1;
-        
-            return pivot;
-        }
-        
-        Node* rightRotate(Node *node){
-            Node *pivot = node->left;
-            Node *p_right_branch = pivot->right;
-        
-            pivot->right = node;
-            node->left = p_right_branch;
-        
-            node->height = max(height(node->left),height(node->right)) + 1;
-            pivot->height = max(height(pivot->left),height(pivot->right)) + 1;
-            
-            return pivot;
-        }
+
 };
