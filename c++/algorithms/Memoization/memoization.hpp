@@ -7,7 +7,7 @@ class Memoization {
     public:
 
         long long fibonacci(long long num) {
-            if(num >= size) {
+            if(num > maxFib) {
                 throw std::invalid_argument("Number is out of bounds.");
             }
 
@@ -22,7 +22,7 @@ class Memoization {
         }
 
         long long factorial(long long num) {
-            if(num < 0 || num >= size) {
+            if(num < 0 || num > maxFact) {
                 throw std::invalid_argument("Invalid input.");
             }
             if(num <= 1) {
@@ -35,7 +35,8 @@ class Memoization {
             return memoFact[num];
         }
     private:
-        static constexpr int size = 20;
-        long long memoFib[size] = {0};
-        long long memoFact[size] = {0};
+        static constexpr int maxFib = 92;
+        static constexpr int maxFact = 20;
+        long long memoFib[maxFib + 1] = {0};
+        long long memoFact[maxFact + 1] = {0};
 };
