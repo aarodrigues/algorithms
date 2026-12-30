@@ -1,6 +1,7 @@
 #pragma once
 
 #include <iostream>
+#include <memory>
 
 
 
@@ -15,7 +16,7 @@ class AVLTree {
         class Node {
             public:
                 int key, value, height;
-                Node *left, *right;
+                std::unique_ptr<Node> left, right;
 
                 Node(const int &key, const int &value) : 
                     key(key), value(value), height(1), left(nullptr), right(nullptr) {}
@@ -23,30 +24,7 @@ class AVLTree {
 
         AVLTree() = default;
 
-        // Frees every node when the tree goes out of scope.
-        ~AVLTree() {
-            destroy(root);
-        }
-
-        // Copying would share the same nodes, and both trees would delete
-        // them. Forbid it; moving hands the nodes over instead.
-        AVLTree(const AVLTree &) = delete;
-        AVLTree &operator=(const AVLTree &) = delete;
-
-        AVLTree(AVLTree &&other) noexcept : root(other.root) {
-            other.root = nullptr;
-        }
-
-        AVLTree &operator=(AVLTree &&other) noexcept {
-            if (this != &other) {
-                destroy(root);
-                root = other.root;
-                other.root = nullptr;
-            }
-            return *this;
-        }
-
-        int height(Node *node) {
+        int height(std::unique_ptr<Node> &node) {
             return node ? node->height : 0;
         }
 
@@ -66,13 +44,13 @@ class AVLTree {
         }
 
         int* find(const int &key){
-            Node *node = root;
-            while(node != nullptr){
-                if(key == node->key) return &node->value;
-                else if(key < node->key) node = node->left;
-                else node = node->right;
+            std::unique_ptr<Node> *node = &root;
+            while(*node != nullptr){
+                if(key == (*node)->key) return &(*node)->value;
+                else if(key < (*node)->key) node = &(*node)->left;
+                else node = &(*node)->right;
             }
-            return nullptr; // or throw an exception if key not found
+            return nullptr;
         }
 
         bool contains(const int &key){
@@ -84,31 +62,24 @@ class AVLTree {
             if (root == nullptr) return;
             switch(order){
                 case PrintOrder::PRE_ORDER:
-                    printPreOrder(*root);
+                    printPreOrder(root);
                     break;
                 case PrintOrder::IN_ORDER:
-                    printInOrder(*root);
+                    printInOrder(root);
                     break;
                 case PrintOrder::POST_ORDER:
-                    printPostOrder(*root);
+                    printPostOrder(root);
                     break;
             }
         }
 
     private:
-        Node *root = nullptr;
+        std::unique_ptr<Node> root = nullptr;
 
-        void destroy(Node *node) {
-            if (node == nullptr) return;
-            destroy(node->left);
-            destroy(node->right);
-            delete node;
-        }
-
-        Node* insert(Node *node, const int &key, const int &value){
+        std::unique_ptr<Node> insert(std::unique_ptr<Node> &node, const int &key, const int &value){
             // 1. Empty tree case
             if(node == nullptr){
-                return new Node(key, value);
+                return std::make_unique<Node>(key, value);
             }
             // 2. Insert in left or right subtree
             if(key < node->key){
@@ -118,16 +89,15 @@ class AVLTree {
             }else{
                 // overwrite value if key already exists
                 node->value = value;
-                return node;
+                return std::move(node);
             }
             // 3. Update height
             node->height = 1 + max(height(node->left), height(node->right));
             // 4. Rebalance the tree
-            node = rebalance(node);
-            return node;
+            return rebalance(node);
         }
 
-        Node* remove(Node *node, const int &key){
+        std::unique_ptr<Node> remove(std::unique_ptr<Node> &node, const int &key){
             if(node == nullptr) return nullptr;
 
             if(key < node->key){
@@ -137,12 +107,12 @@ class AVLTree {
             }else{
                 // Node with only one child or no child
                 if(node->left == nullptr){
-                    Node *temp = node->right;
-                    delete node;
+                    std::unique_ptr<Node> temp = std::move(node->right);
+                    node.reset();
                     return temp;
                 }else if(node->right == nullptr){
-                    Node *temp = node->left;
-                    delete node;
+                    std::unique_ptr<Node> temp = std::move(node->left);
+                    node.reset();
                     return temp;
                 }
                 // Node with two children: Get the inorder successor (smallest in the right subtree)
@@ -158,17 +128,17 @@ class AVLTree {
             return rebalance(node);
         }
 
-        Node* getMin(Node *node){
-            Node *current = node;
+        Node* getMin(std::unique_ptr<Node> &node){
+            Node *current = node.get();
             while(current && current->left != nullptr){
-                current = current->left;
+                current = current->left.get();
             }
             return current;
         }
 
 
 
-        int balanceFactor(Node *node) {
+        int balanceFactor(std::unique_ptr<Node> &node) {
             return node ? height(node->left) - height(node->right) : 0;
         }
 
@@ -179,7 +149,7 @@ class AVLTree {
         * Right-Left -> Rotate right then left 
         * Left-Right -> Rotate left then right
         */
-        Node* rebalance(Node *node){
+        std::unique_ptr<Node> rebalance(std::unique_ptr<Node> &node){
             int bf = balanceFactor(node);
             // Left branch heavy
             if(bf > 1){
@@ -195,55 +165,55 @@ class AVLTree {
                 }
                 return leftRotate(node);
             }
-            return node;
+            return std::move(node);
         }
 
-        Node* leftRotate(Node *node){
-            Node *newRoot = node->right;
-            node->right = newRoot->left;
-            newRoot->left = node;
+        std::unique_ptr<Node> leftRotate(std::unique_ptr<Node> &node){
+            std::unique_ptr<Node> newRoot = std::move(node->right);
+            node->right = std::move(newRoot->left);
             node->height = 1 + max(height(node->left), height(node->right));
+            newRoot->left = std::move(node);
             newRoot->height = 1 + max(height(newRoot->left), height(newRoot->right));
             return newRoot;
         }
 
-        Node* rightRotate(Node *node){
-            Node *newRoot = node->left;
-            node->left = newRoot->right;
-            newRoot->right = node;
+        std::unique_ptr<Node> rightRotate(std::unique_ptr<Node> &node){
+            std::unique_ptr<Node> newRoot = std::move(node->left);
+            node->left = std::move(newRoot->right);
             node->height = 1 + max(height(node->left), height(node->right));
+            newRoot->right = std::move(node);
             newRoot->height = 1 + max(height(newRoot->left), height(newRoot->right));
             return newRoot;
         }
 
-        void printInOrder(Node &node){
-            if(node.left != nullptr){
-                printInOrder(*node.left);
+        void printInOrder(std::unique_ptr<Node> &node){
+            if(node->left != nullptr){
+                printInOrder(node->left);
             }
-            std::cout << node.value << std::endl;
-            if(node.right != nullptr) {
-                printInOrder(*node.right);
-            }
-        }
-
-        void printPreOrder(Node &node){
-            std::cout << node.key << std::endl;
-             if(node.left != nullptr){
-                printPreOrder(*node.left);
-            }
-            if(node.right != nullptr) {
-                printPreOrder(*node.right);
+            std::cout << node->value << std::endl;
+            if(node->right != nullptr) {
+                printInOrder(node->right);
             }
         }
 
-        void printPostOrder(Node &node){
-             if(node.left != nullptr){
-                printPostOrder(*node.left);
+        void printPreOrder(std::unique_ptr<Node> &node){
+            std::cout << node->key << std::endl;
+             if(node->left != nullptr){
+                printPreOrder(node->left);
             }
-            if(node.right != nullptr) {
-                printPostOrder(*node.right);
+            if(node->right != nullptr) {
+                printPreOrder(node->right);
             }
-            std::cout << node.value << std::endl;
+        }
+
+        void printPostOrder(std::unique_ptr<Node> &node){
+             if(node->left != nullptr){
+                printPostOrder(node->left);
+            }
+            if(node->right != nullptr) {
+                printPostOrder(node->right);
+            }
+            std::cout << node->value << std::endl;
         }
 
 };
