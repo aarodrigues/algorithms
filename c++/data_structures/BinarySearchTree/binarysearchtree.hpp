@@ -1,4 +1,7 @@
+#pragma once
+
 #include <iostream>
+#include <memory>
 
 template<class T>
 class BinarySearchTree {
@@ -7,14 +10,9 @@ class BinarySearchTree {
             public:
                 int key;
                 T value;
-                Node *left, *right;
+                std::unique_ptr<Node> left, right;
 
-                Node(const int key, const T &value) {
-                    this->key = key;
-                    this->value = value;
-                    this->left = nullptr;
-                    this->right = nullptr;
-                }
+                Node(const int key, const T &value) : key(key), value(value), left(nullptr), right(nullptr) {}
 
                 Node* min() {
                     if(left == nullptr) {
@@ -37,24 +35,34 @@ class BinarySearchTree {
             std::cout <<  "Printing In Order"  << std::endl;
             printInOrder(root);
         }
+
+        int size() const {
+            return elements_numbers;
+        }
     
     private:
-       Node *root = nullptr;
+       std::unique_ptr<Node> root = nullptr;
        int elements_numbers = 0;
 
-       Node* insert(const int &key, const T &value, Node *node) {
+       std::unique_ptr<Node> insert(const int &key, const T &value, std::unique_ptr<Node> &node) {
             if(node == nullptr) {
-                node = new Node(key, value);
+                elements_numbers++;
+                return std::make_unique<Node>(key, value);
             }else if(key < node->key) {
                 node->left = insert(key, value, node->left);
             }else if(key > node->key) {
                 node->right = insert(key, value, node->right);
+            }else{
+                // overwrite value if key already exists
+                node->value = value;
+                return std::move(node);
             }
-            elements_numbers++;
-            return node;
+            return std::move(node);
         }
 
-        Node* remove(const int &key, Node *node) {
+        std::unique_ptr<Node> remove(const int &key, std::unique_ptr<Node> &node) {
+            if(node == nullptr) return nullptr;
+
             if(key < node->key) {
                 node->left = remove(key,node->left);
             }else if(key > node->key) {
@@ -62,29 +70,32 @@ class BinarySearchTree {
             } else {
                 // Case One
                 if(node->left == nullptr && node->right == nullptr) {
+                    elements_numbers--;
                     node = nullptr;
                 }
 
                 //Case Two
                 else if(node->left == nullptr) {
-                    node = node->right;
+                    elements_numbers--;
+                    node = std::move(node->right);
                 }else if(node->right == nullptr) {
-                    node = node->left;
+                    elements_numbers--;
+                    node = std::move(node->left);
                 }
 
                 //Case Three
                 else {
-                    Node *min_right = node->right->min();
+                    Node* min_right = node->right->min();
                     node->key = min_right->key;
                     node->value = min_right->value;
                     node->right = remove(node->key, node->right);
                 }
-                elements_numbers--;
             }
-         return node;
+         return std::move(node);
         }
 
-        void printInOrder(Node* node) {
+        void printInOrder(const std::unique_ptr<Node> &node) {
+            if (node == nullptr) return;
             if(node->left != nullptr) {
                 printInOrder(node->left);
             }
