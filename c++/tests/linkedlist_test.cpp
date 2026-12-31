@@ -68,7 +68,7 @@ TEST(LinkedList, SizeMatchesNodesAfterRemovingDuplicateKey) {
     list.add(2, "c");
     list.remove(1);
     int nodes = 0;
-    for (auto *node = list.head; node != nullptr; node = node->next) nodes++;
+    for (auto *node = list.head.get(); node != nullptr; node = node->next.get()) nodes++;
     EXPECT_EQ(list.size, nodes);
     EXPECT_LT(nodes, 3);
 }
